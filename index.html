@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>HT&T | National Heritage Engine</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root { --transition-speed: 0.4s; }
+[data-theme="summer"] { --primary: #D97706; --primary-hover: #B45309; --bg: #FAF9F6; --surface: #FFFFFF; --text: #1F2937; --gray: #6B7280; --border: #FEF3C7; --card-border: #E5E7EB; }
+[data-theme="winter"] { --primary: #0284C7; --primary-hover: #0369A1; --bg: #F0F9FF; --surface: #FFFFFF; --text: #0F172A; --gray: #64748B; --border: #E0F2FE; --card-border: #BAE6FD; }
+[data-theme="monsoon"] { --primary: #0D9488; --primary-hover: #0F766E; --bg: #F0FDF4; --surface: #FFFFFF; --text: #134E4A; --gray: #475569; --border: #D1FAE5; --card-border: #A7F3D0; }
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+body { background-color: var(--bg); color: var(--text); line-height: 1.6; transition: background-color var(--transition-speed), color var(--transition-speed); }
+.container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+.theme-text { color: var(--primary); transition: color var(--transition-speed); }
+.navbar { background: var(--surface); border-bottom: 1px solid var(--card-border); padding: 1rem 0; position: sticky; top: 0; z-index: 100; transition: background-color var(--transition-speed); }
+.nav-flex { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+.logo { font-weight: 900; font-size: 1.5rem; letter-spacing: -0.5px; }
+.search-bar-wrapper { flex: 1; min-width: 250px; max-width: 500px; position: relative; }
+.search-bar-wrapper input { width: 100%; padding: 0.75rem 1rem 0.75rem 2.5rem; border-radius: 99px; border: 1px solid var(--gray); outline: none; background: var(--bg); color: var(--text); transition: all 0.3s; }
+.search-bar-wrapper input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,0,0,0.05); }
+.search-bar-wrapper i { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--gray); }
+.theme-selector select { padding: 0.5rem 1rem; border-radius: 99px; border: 1px solid var(--primary); background: var(--surface); color: var(--primary); font-weight: bold; cursor: pointer; outline: none; }
+.discovery-hub { padding: 3rem 0; }
+.portal-header { text-align: center; margin-bottom: 2.5rem; }
+.portal-header h1 { font-size: clamp(2rem, 5vw, 3.5rem); margin-bottom: 0.5rem; line-height: 1.1; }
+.filter-controls { background: var(--surface); padding: 1.5rem; border-radius: 20px; border: 1px solid var(--card-border); display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05); }
+.control-group { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 200px; }
+.control-group label { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; color: var(--primary); }
+.control-group select { padding: 0.8rem; border-radius: 10px; border: 1px solid var(--card-border); background: var(--bg); color: var(--text); font-weight: 600; outline: none; }
+.btn-primary { background: var(--primary); color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 10px; font-weight: 700; cursor: pointer; width: 100%; transition: background var(--transition-speed); font-size: 1rem; }
+.btn-primary:hover { background: var(--primary-hover); }
+.active-nodes-wrapper { margin-top: 1.5rem; text-align: right; }
+.active-nodes { display: inline-block; background: var(--text); color: var(--bg); padding: 6px 16px; border-radius: 99px; font-size: 0.8rem; font-weight: bold; }
+.heritage-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; padding: 1rem 0 5rem; }
+.card { background: var(--surface); border-radius: 16px; border: 1px solid var(--card-border); overflow: hidden; transition: transform 0.3s ease, box-shadow 0.3s; display: flex; flex-direction: column; }
+.card:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+.card-banner { height: 180px; background-size: cover; background-position: center; position: relative; border-bottom: 3px solid var(--primary); }
+.state-badge { position: absolute; top: 12px; left: 12px; background: rgba(0,0,0,0.7); color: white; padding: 4px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 800; backdrop-filter: blur(4px); }
+.card-body { padding: 1.5rem; flex-grow: 1; display: flex; flex-direction: column; }
+.region-tag { font-size: 0.7rem; color: var(--primary); font-weight: 800; margin-bottom: 5px; display: block; text-transform: uppercase; letter-spacing: 1px; }
+.card-body h3 { font-size: 1.25rem; margin-bottom: 10px; line-height: 1.3; }
+.site-desc { font-size: 0.85rem; color: var(--gray); margin-bottom: 1.5rem; flex-grow: 1; }
+.info-box { background: var(--bg); padding: 1rem; border-radius: 10px; margin-bottom: 1.5rem; font-size: 0.8rem; border-left: 3px solid var(--primary); }
+.metrics-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 1rem; border-top: 1px solid var(--border); }
+.metric { display: flex; flex-direction: column; }
+.metric span { font-size: 0.65rem; font-weight: 800; color: var(--gray); text-transform: uppercase; }
+.metric strong { color: var(--primary); font-size: 1rem; }
+html, body {
+    overflow-x: hidden;
+    width: 100%;
+}
+select option {
+    background-color: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+}
+.card, .team-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+/* --- TEAM SECTION --- */
+.team-section { padding: 5rem 0; background: var(--surface); border-top: 1px solid var(--border); }
+.team-header { text-align: center; margin-bottom: 3.5rem; }
+.team-header h2 { font-size: 2.5rem; color: var(--text); margin-bottom: 0.5rem; }
+.team-header p { color: var(--gray); font-size: 1rem; }
+.team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; }
+.team-card { background: var(--bg); border: 1px solid var(--card-border); border-radius: 20px; padding: 2.5rem 1.5rem; text-align: center; transition: transform 0.3s; }
+.team-card:hover { transform: translateY(-8px); box-shadow: 0 15px 25px -5px rgba(0,0,0,0.05); }
+.avatar { width: 80px; height: 80px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1.5rem; font-weight: 800; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); transition: background var(--transition-speed); }
+.team-name { font-size: 1.3rem; margin-bottom: 0.5rem; color: var(--text); font-weight: 800; }
+.team-role { font-size: 0.75rem; font-weight: 800; color: var(--primary); text-transform: uppercase; margin-bottom: 1rem; letter-spacing: 1px; display: block; }
+.team-desc { font-size: 0.85rem; color: var(--gray); line-height: 1.6; }
+
+.loader-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); z-index: 9999; display: flex; justify-content: center; align-items: center; text-align: center; color: white; opacity: 1; transition: opacity 0.5s; }
+.loader-overlay.hidden { opacity: 0; pointer-events: none; }
+.spinner { width: 60px; height: 60px; border: 4px solid rgba(255,255,255,0.1); border-left-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px; }
+@keyframes spin { 100% { transform: rotate(360deg); } }
+.loader-content h3 { font-size: 1.5rem; margin-bottom: 10px; }
+.loader-content p { color: #9CA3AF; font-size: 0.9rem; }
+@media (max-width: 768px) { .nav-flex { flex-direction: column; align-items: stretch; } .search-bar-wrapper { width: 100%; max-width: 100%; } .filter-controls { flex-direction: column; } .heritage-grid { grid-template-columns: 1fr; } .team-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-theme="summer">
+<div id="aiLoader" class="loader-overlay hidden">
+    <div class="loader-content">
+        <div class="spinner"></div>
+        <h3 class="theme-text">Semantic Engine Active</h3>
+        <p id="loaderText">Parsing Web 3.0 Heritage Nodes...</p>
+    </div>
+</div>
+<header class="navbar">
+    <div class="container nav-flex">
+        <div class="logo theme-text">🧭 HT&T</div>
+        <div class="search-bar-wrapper">
+            <i class="fas fa-search"></i>
+            <input type="text" id="globalSearch" placeholder="Search the National Database...">
+        </div>
+        <div class="theme-selector">
+            <select id="seasonTheme">
+                <option value="summer">☀️ Summer Mode</option>
+                <option value="winter">❄️ Winter Mode</option>
+                <option value="monsoon">🌧️ Monsoon Mode</option>
+            </select>
+        </div>
+    </div>
+</header>
+<section class="discovery-hub">
+    <div class="container">
+        <div class="portal-header">
+            <h1>India's <span class="theme-text">Heritage Engine</span></h1>
+            <p>Real-time AI route optimization and costing for decentralized nodes.</p>
+        </div>
+        <div class="filter-controls">
+            <div class="control-group">
+                <label>Origin City</label>
+                <select id="originCity">
+                    <option value="delhi" data-lat="28.6139" data-lng="77.2090">New Delhi (DL)</option>
+                    <option value="mumbai" data-lat="19.0760" data-lng="72.8777">Mumbai (MH)</option>
+                    <option value="kolkata" data-lat="22.5726" data-lng="88.3639">Kolkata (WB)</option>
+                    <option value="chennai" data-lat="13.0827" data-lng="80.2707">Chennai (TN)</option>
+                    <option value="jaipur" data-lat="26.9124" data-lng="75.7873">Jaipur (RJ)</option>
+                    <option value="bangalore" data-lat="12.9716" data-lng="77.5946">Bangalore (KA)</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label>Filter by Region</label>
+                <select id="stateFilter">
+                    <option value="all">All States & UTs</option>
+                    <option value="North">North India</option>
+                    <option value="South">South India</option>
+                    <option value="East">East & Northeast</option>
+                    <option value="West">West India</option>
+                    <option value="Central">Central India</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <button id="runSearchBtn" class="btn-primary">Initialize AI Search</button>
+            </div>
+        </div>
+        <div class="active-nodes-wrapper">
+            <div class="active-nodes">
+                <span id="nodeCounter">0</span> Nodes Verified
+            </div>
+        </div>
+    </div>
+</section>
+
+<main class="container">
+    <div id="heritageGrid" class="heritage-grid"></div>
+</main>
+
+<section class="team-section">
+    <div class="container">
+        <div class="team-header">
+            <h2>Core <span class="theme-text">Engineers</span></h2>
+            <p>The architects behind the decentralized heritage intelligence platform.</p>
+        </div>
+        <div class="team-grid">
+            <div class="team-card">
+                <div class="avatar">AC</div>
+                <h3 class="team-name">Abhishek Choudhary</h3>
+                <span class="team-role">Data Synthesizer & DB Admin</span>
+                <p class="team-desc">Architect of the decentralized node registry. Responsible for scraping, verifying, and structuring the massive GIS datasets that power the Knowledge Graph.</p>
+            </div>
+            <div class="team-card">
+                <div class="avatar">BK</div>
+                <h3 class="team-name">Bhanu Kiran</h3>
+                <span class="team-role">UI & API Integration Lead</span>
+                <p class="team-desc">The bridge between data and design. Crafts the adaptive 3-season UI and ensures seamless, low-latency API handshakes for real-time rendering.</p>
+            </div>
+            <div class="team-card">
+                <div class="avatar">JK</div>
+                <h3 class="team-name">Jaspreet Kaur</h3>
+                <span class="team-role">AI & Semantic Engine Architect</span>
+                <p class="team-desc">The brain behind the AI module. Engineers the heuristic route-planning logic, seasonal weight systems, and the simulated deep-processing matrix.</p>
+            </div>
+            <div class="team-card">
+                <div class="avatar">S</div>
+                <h3 class="team-name">Na</h3>
+                <span class="team-role">Chief Heritage Archivist</span>
+                <p class="team-desc">The source of truth. Procures verified on-the-ground metrics, exact regional pricing, and the foundational 'Hero Stories' for the DAO legacy layer.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+// --- PASTE THE MASSIVE DATABASE HERE (FROM PART 1 AND PART 2) ---
+let HERITAGE_DB = [// --- RAJASTHAN (WEST) EXPANDED ---
+    { name: "Jaisalmer Fort", state: "Rajasthan", region: "West", type: "Fort", lat: 26.9124, lng: 70.9123, price: "Free", costDesc: "Entry to fort is free as it is a living fort. Palace museum is ₹50.", desc: "A massive yellow sandstone fort that appears to rise from the desert.", hero_story: "One of the few 'living forts' in the world, sheltering thousands of citizens." },
+    { name: "Kumbhalgarh Fort", state: "Rajasthan", region: "West", type: "Fort", lat: 25.1482, lng: 73.5875, price: "₹40", costDesc: "Entry ₹40. Light and sound show ₹100.", desc: "Features the second-longest continuous wall in the world.", hero_story: "The birthplace of Maharana Pratap, the great Rajput warrior." },
+    { name: "Hawa Mahal", state: "Rajasthan", region: "West", type: "Palace", lat: 26.9239, lng: 75.8267, price: "₹50", costDesc: "Entry ₹50. Composite tickets available for multiple Jaipur sites.", desc: "The Palace of Winds, built with 953 intricate windows.", hero_story: "Designed so royal women could observe street festivals unseen." },
+    { name: "City Palace", state: "Rajasthan", region: "West", type: "Palace", lat: 24.5764, lng: 73.6835, price: "₹300", costDesc: "Basic entry ₹300. Crystal gallery access extra.", desc: "A sprawling complex built over 400 years alongside Lake Pichola.", hero_story: "The seat of the Maharanas of Mewar, who never bowed to the Mughals." },
+    { name: "Ranthambore Fort", state: "Rajasthan", region: "West", type: "Fort", lat: 26.0173, lng: 76.4546, price: "₹15", costDesc: "Fort entry is nominal. Safari charges are separate.", desc: "A formidable hill fort situated within a tiger reserve.", hero_story: "Famous for the glorious defense by Hammir Dev Chauhan." },
+    { name: "Junagarh Fort", state: "Rajasthan", region: "West", type: "Fort", lat: 28.0245, lng: 73.3188, price: "₹50", costDesc: "Entry ₹50. Audio guide ₹150.", desc: "An impregnable fort in Bikaner that was never conquered.", hero_story: "Built not on a hill, but fortified by a massive moat and walls." },
+    { name: "Umaid Bhawan Palace", state: "Rajasthan", region: "West", type: "Palace", lat: 26.2639, lng: 73.0463, price: "₹30", costDesc: "Museum entry ₹30. Rest of palace is a private hotel.", desc: "One of the world's largest private residences.", hero_story: "Built to provide employment to farmers during a severe famine." },
+    { name: "Jantar Mantar", state: "Rajasthan", region: "West", type: "Monument", lat: 26.9248, lng: 75.8246, price: "₹50", costDesc: "Entry ₹50. Local guides highly recommended for instrument explanation.", desc: "A collection of 19 architectural astronomical instruments.", hero_story: "Features the world's largest stone sundial." },
+
+    // --- MAHARASHTRA (WEST) EXPANDED ---
+    { name: "Raigad Fort", state: "Maharashtra", region: "West", type: "Fort", lat: 18.2346, lng: 73.4464, price: "₹10", costDesc: "Ropeway access available for ₹300 return.", desc: "A majestic hill fort in the Sahyadri mountain range.", hero_story: "The capital of the Maratha Empire under Chhatrapati Shivaji Maharaj." },
+    { name: "Sindhudurg Fort", state: "Maharashtra", region: "West", type: "Fort", lat: 16.0460, lng: 73.4626, price: "₹50", costDesc: "Ferry ride to the island fort costs ₹50.", desc: "A massive naval fort built on an islet in the Arabian Sea.", hero_story: "Constructed by Shivaji Maharaj to counter foreign naval powers." },
+    { name: "Daulatabad Fort", state: "Maharashtra", region: "West", type: "Fort", lat: 19.9458, lng: 75.2155, price: "₹25", costDesc: "Entry ₹25. Prepare for a dark moat crossing.", desc: "One of the most powerful and impregnable forts in India.", hero_story: "Features a deadly dark passage known as the Andhari." },
+    { name: "Gateway of India", state: "Maharashtra", region: "West", type: "Memorial", lat: 18.9220, lng: 72.8347, price: "Free", costDesc: "Free public access. Boat rides to Elephanta start here.", desc: "An arch monument overlooking the Arabian Sea.", hero_story: "Built to welcome the King, later became the exit point for British troops." },
+    { name: "Chhatrapati Shivaji Terminus", state: "Maharashtra", region: "West", type: "Monument", lat: 18.9398, lng: 72.8354, price: "Free", costDesc: "Heritage museum inside charges ₹200.", desc: "A historic railway terminus showcasing Victorian Gothic architecture.", hero_story: "A symbol of Mumbai's enduring resilience." },
+    { name: "Murud-Janjira", state: "Maharashtra", region: "West", type: "Fort", lat: 18.3005, lng: 72.9645, price: "₹30", costDesc: "Sailboat access depends on tide, approx ₹30-50.", desc: "An impregnable marine fort surrounded by the Arabian Sea.", hero_story: "The only fort along the western coast that remained undefeated." },
+    { name: "Elephanta Caves", state: "Maharashtra", region: "West", type: "Caves", lat: 18.9633, lng: 72.9315, price: "₹40", costDesc: "Ferry ₹200. Toy train to caves ₹10.", desc: "A collection of cave temples predominantly dedicated to Shiva.", hero_story: "Features the massive 20-foot Trimurti sculpture." },
+    { name: "Shivneri Fort", state: "Maharashtra", region: "West", type: "Fort", lat: 19.1997, lng: 73.8744, price: "₹5", costDesc: "Nominal entry fee.", desc: "A 17th-century military fortification near Junnar.", hero_story: "The birthplace of Chhatrapati Shivaji Maharaj." },
+
+    // --- TAMIL NADU (SOUTH) EXPANDED ---
+    { name: "Shore Temple", state: "Tamil Nadu", region: "South", type: "Temple", lat: 12.6166, lng: 80.1999, price: "₹40", costDesc: "One ticket covers Five Rathas and Shore Temple.", desc: "An 8th-century structural temple overlooking the Bay of Bengal.", hero_story: "Survived the devastating 2004 Indian Ocean Tsunami." },
+    { name: "Group of Monuments at Mahabalipuram", state: "Tamil Nadu", region: "South", type: "Monument", lat: 12.6191, lng: 80.1927, price: "₹40", costDesc: "Entry ₹40. Site spans a large coastal area.", desc: "A collection of 7th- and 8th-century religious monuments.", hero_story: "Showcases Pallava art, including the Descent of the Ganges." },
+    { name: "Airavatesvara Temple", state: "Tamil Nadu", region: "South", type: "Temple", lat: 10.9482, lng: 79.3569, price: "Free", costDesc: "No entry fee. Maintained by ASI.", desc: "A Chola-era Hindu temple known for intricate stone carvings.", hero_story: "Features 'musical steps' that produce different musical notes." },
+    { name: "Vivekananda Rock Memorial", state: "Tamil Nadu", region: "South", type: "Memorial", lat: 8.0780, lng: 77.5552, price: "₹50", costDesc: "Ferry ride ₹50. Entry to memorial ₹20.", desc: "A monument standing on a rock island where two seas meet.", hero_story: "Marks the spot where Swami Vivekananda attained enlightenment." },
+    { name: "Ramanathaswamy Temple", state: "Tamil Nadu", region: "South", type: "Temple", lat: 9.2881, lng: 79.3174, price: "Free", costDesc: "Free entry. Special Darshan passes available.", desc: "A major pilgrimage site featuring the longest temple corridor in India.", hero_story: "Established by Lord Rama to absolve the sin of defeating Ravana." },
+    { name: "Vellore Fort", state: "Tamil Nadu", region: "South", type: "Fort", lat: 12.9234, lng: 79.1302, price: "Free", costDesc: "Museum inside charges ₹5.", desc: "A large 16th-century fort famous for its grand moat and stonework.", hero_story: "Site of the 1806 Mutiny, a major early uprising against the British." },
+    { name: "Gangaikonda Cholapuram", state: "Tamil Nadu", region: "South", type: "Temple", lat: 11.2057, lng: 79.4673, price: "Free", costDesc: "No entry fee.", desc: "The great temple built by Rajendra Chola I to commemorate his victories.", hero_story: "Built to rival the Brihadisvara, featuring a massive stone Nandi." },
+
+    // --- KARNATAKA (SOUTH) EXPANDED ---
+    { name: "Badami Caves", state: "Karnataka", region: "South", type: "Caves", lat: 15.9189, lng: 75.6811, price: "₹25", costDesc: "Entry ₹25. Beware of aggressive monkeys.", desc: "A complex of four Hindu, Jain and possibly Buddhist cave temples.", hero_story: "The ancient capital of the early Chalukya dynasty." },
+    { name: "Pattadakal Monuments", state: "Karnataka", region: "South", type: "Monument", lat: 15.9497, lng: 75.8162, price: "₹40", costDesc: "Entry ₹40 for Indians.", desc: "A complex of 7th and 8th century CE Hindu and Jain temples.", hero_story: "Where North Indian and South Indian architectural styles merged." },
+    { name: "Gol Gumbaz", state: "Karnataka", region: "South", type: "Memorial", lat: 16.8286, lng: 75.7338, price: "₹25", costDesc: "Entry ₹25. Whispering gallery gets crowded.", desc: "The mausoleum of King Mohammed Adil Shah.", hero_story: "Boasts the second-largest dome in the world after St. Peter's Basilica." },
+    { name: "Chitradurga Fort", state: "Karnataka", region: "South", type: "Fort", lat: 14.2155, lng: 76.3946, price: "₹25", costDesc: "Entry ₹25. Highly extensive fort; takes hours to explore.", desc: "A massive fort built in a series of seven concentric fortification walls.", hero_story: "Legend of Onake Obavva, who fought off invading troops with a pestle." },
+    { name: "Srirangapatna", state: "Karnataka", region: "South", type: "Fort", lat: 12.4237, lng: 76.6836, price: "₹20", costDesc: "Entry to Daria Daulat Bagh is ₹20.", desc: "An island town enclosing the fort of Tipu Sultan.", hero_story: "The site of the final battle of the Fourth Anglo-Mysore War." },
+    { name: "Bidar Fort", state: "Karnataka", region: "South", type: "Fort", lat: 17.9254, lng: 77.5259, price: "Free", costDesc: "Free entry to the main fort areas.", desc: "A massive 15th-century Bahmani monument complex.", hero_story: "Features an intricate ancient Persian water supply system (Karez)." },
+    { name: "Aihole", state: "Karnataka", region: "South", type: "Monument", lat: 16.0189, lng: 75.8797, price: "₹25", costDesc: "Entry ₹25.", desc: "A historic site of ancient and medieval era Buddhist, Hindu and Jain monuments.", hero_story: "Known as the 'cradle of Hindu rock architecture'." },
+
+    // --- UTTAR PRADESH & DELHI (NORTH) EXPANDED ---
+    { name: "Agra Fort", state: "Uttar Pradesh", region: "North", type: "Fort", lat: 27.1795, lng: 78.0211, price: "₹50", costDesc: "Indians: ₹50. Foreigners: ₹650.", desc: "A historical fort and the main residence of the Mughal Emperors until 1638.", hero_story: "Where Shah Jahan was imprisoned by his son, gazing at the Taj Mahal." },
+    { name: "Fatehpur Sikri", state: "Uttar Pradesh", region: "North", type: "Palace", lat: 27.0945, lng: 77.6679, price: "₹50", costDesc: "Entry ₹50. Bus from parking to site is ₹10.", desc: "A city predominantly in red sandstone, founded by Emperor Akbar.", hero_story: "Abandoned shortly after completion due to a severe lack of water." },
+    { name: "Sarnath Stupa", state: "Uttar Pradesh", region: "North", type: "Buddhist", lat: 25.3811, lng: 83.0241, price: "₹30", costDesc: "Entry ₹30. Museum entry is separate.", desc: "The deer park where Gautama Buddha first taught the Dharma.", hero_story: "The birthplace of the Buddhist Sangha." },
+    { name: "Bara Imambara", state: "Uttar Pradesh", region: "North", type: "Monument", lat: 26.8687, lng: 80.9130, price: "₹50", costDesc: "Entry ₹50. Includes the Bhool Bhulaiya labyrinth.", desc: "An imambara complex in Lucknow featuring a massive vaulted hall.", hero_story: "Built as a relief project during a devastating famine in 1784." },
+    { name: "Humayun's Tomb", state: "Delhi", region: "North", type: "Memorial", lat: 28.5933, lng: 77.2507, price: "₹40", costDesc: "Indians ₹40. Foreigners ₹600.", desc: "The tomb of the Mughal Emperor Humayun.", hero_story: "The first garden-tomb on the Indian subcontinent, inspiring the Taj Mahal." },
+    { name: "Jhansi Fort", state: "Uttar Pradesh", region: "North", type: "Fort", lat: 25.4526, lng: 78.5833, price: "₹25", costDesc: "Entry ₹25. Light and sound show in the evening.", desc: "A fortress situated on a large hilltop called Bangira in Uttar Pradesh.", hero_story: "The stronghold of Rani Lakshmibai during the 1857 rebellion." },
+
+    // --- GUJARAT & MP (WEST/CENTRAL) EXPANDED ---
+    { name: "Champaner-Pavagadh", state: "Gujarat", region: "West", type: "Monument", lat: 22.4800, lng: 73.5333, price: "₹40", costDesc: "Ropeway to Pavagadh hill is approx ₹150.", desc: "An archaeological park featuring ancient Hindu and Jain temples alongside mosques.", hero_story: "A remarkably preserved Islamic pre-Mughal city." },
+    { name: "Sun Temple Modhera", state: "Gujarat", region: "West", type: "Temple", lat: 23.5838, lng: 71.9961, price: "₹25", costDesc: "Entry ₹25. Free parking.", desc: "A Hindu temple dedicated to the solar deity Surya.", hero_story: "Designed so the first rays of the sun illuminate the sanctum during the equinox." },
+    { name: "Bhimbetka Rock Shelters", state: "Madhya Pradesh", region: "Central", type: "Caves", lat: 22.9366, lng: 77.5855, price: "₹25", costDesc: "Entry ₹25 per person.", desc: "An archaeological site exhibiting the earliest traces of human life on the Indian subcontinent.", hero_story: "Features prehistoric cave paintings dating back over 30,000 years." },
+    { name: "Mandu Fort / Jahaz Mahal", state: "Madhya Pradesh", region: "Central", type: "Palace", lat: 22.3411, lng: 75.3951, price: "₹25", costDesc: "Entry ₹25.", desc: "An ancient fort city known for its Afghan architecture and the 'Ship Palace'.", hero_story: "The legendary romance of Baz Bahadur and Rani Roopmati." },
+    { name: "Udayagiri Caves", state: "Madhya Pradesh", region: "Central", type: "Caves", lat: 23.5333, lng: 77.7833, price: "₹25", costDesc: "Entry ₹25.", desc: "Twenty rock-cut caves near Vidisha containing some of the oldest Hindu images.", hero_story: "Features the iconic 5th-century sculpture of Vishnu as the boar incarnation, Varaha." },
+    { name: "Lothal", state: "Gujarat", region: "West", type: "Ruins", lat: 22.5233, lng: 71.9880, price: "Free", costDesc: "Museum entry ₹5.", desc: "One of the most prominent cities of the ancient Indus Valley Civilisation.", hero_story: "Home to the world's earliest known dockyard." },
+    { name: "Dholavira", state: "Gujarat", region: "West", type: "Ruins", lat: 23.8814, lng: 70.2141, price: "Free", costDesc: "No entry fee. Remote location requires private transport.", desc: "A massive, sophisticated ancient Harappan city.", hero_story: "Known for its highly advanced water conservation and management system." },
+
+    // --- EAST / NORTHEAST / SOUTH ADDITIONS ---
+    { name: "Hazarduari Palace", state: "West Bengal", region: "East", type: "Palace", lat: 24.1866, lng: 88.2678, price: "₹20", costDesc: "Entry ₹20. Photography prohibited inside.", desc: "The 'Palace with a thousand doors' located in Murshidabad.", hero_story: "Built during the reign of Nawab Nazim Humayun Jah." },
+    { name: "Sundarbans Biosphere", state: "West Bengal", region: "East", type: "Nature", lat: 21.9497, lng: 89.1833, price: "₹60", costDesc: "Forest entry ₹60. Boat safari costs ₹1000+.", desc: "The largest mangrove forest in the world.", hero_story: "The challenging domain of the Royal Bengal Tiger." },
+    { name: "Sivasagar Sivadol", state: "Assam", region: "East", type: "Temple", lat: 26.9833, lng: 94.6333, price: "Free", costDesc: "Free entry.", desc: "A group of structures comprising three Hindu temples of the Ahom dynasty.", hero_story: "Topped with an eight-foot-high golden dome." },
+    { name: "Belur Math", state: "West Bengal", region: "East", type: "Memorial", lat: 22.6322, lng: 88.3477, price: "Free", costDesc: "Free entry. Silent meditation expected.", desc: "The headquarters of the Ramakrishna Math and Mission.", hero_story: "Architecturally fuses Hindu, Islamic, and Christian motifs." },
+    { name: "Bekal Fort", state: "Kerala", region: "South", type: "Fort", lat: 12.3929, lng: 75.0343, price: "₹15", costDesc: "Entry ₹15.", desc: "The largest fort in Kerala, shaped like a giant keyhole.", hero_story: "An ancient observation post offering sweeping views of the Arabian Sea." },
+        { name: "Mattancherry Palace", state: "Kerala", region: "South", type: "Palace", lat: 9.9583, lng: 76.2594, price: "₹5", costDesc: "Entry ₹5.", desc: "Also known as the Dutch Palace, featuring exquisite Kerala murals.", hero_story: "A Portuguese gift to the Raja of Kochi, later renovated by the Dutch." }]
+
+
+const Engine = {
+    calculateDistance: function(lat1, lon1, lat2, lon2) {
+        const R = 6371;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+        const a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon/2) * Math.sin(dLon/2);
+        return Math.round(R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a))));
+    },
+    simulateSearch: async function() {
+        const loader = document.getElementById('aiLoader');
+        const loaderText = document.getElementById('loaderText');
+        loader.classList.remove('hidden');
+        const statuses = [
+            "Parsing Semantic Vectors...",
+            "Calculating GIS Route Topologies...",
+            "Verifying Decentralized Legacy Records...",
+            "Applying Seasonal Climate Weights...",
+            "Finalizing Optimal Heritage Output..."
+        ];
+        const totalDelay = Math.floor(Math.random() * 2000) + 5000;
+        const stepDelay = totalDelay / statuses.length;
+        for (let i = 0; i < statuses.length; i++) {
+            loaderText.innerText = statuses[i];
+            await new Promise(r => setTimeout(r, stepDelay));
+        }
+        loader.classList.add('hidden');
+        this.renderData();
+    },
+    renderData: function() {
+        const grid = document.getElementById('heritageGrid');
+        const search = document.getElementById('globalSearch').value.toLowerCase();
+        const region = document.getElementById('stateFilter').value;
+        const originSelect = document.getElementById('originCity');
+        const origin = originSelect.options[originSelect.selectedIndex];
+        const uLat = parseFloat(origin.dataset.lat);
+        const uLng = parseFloat(origin.dataset.lng);
+        const filtered = HERITAGE_DB.filter(site => {
+            const matchesSearch = site.name.toLowerCase().includes(search) || site.state.toLowerCase().includes(search);
+            const matchesRegion = region === 'all' || site.region === region;
+            return matchesSearch && matchesRegion;
+        });
+        document.getElementById('nodeCounter').innerText = filtered.length;
+        grid.innerHTML = '';
+        filtered.forEach(site => {
+            const distance = this.calculateDistance(uLat, uLng, site.lat, site.lng);
+            const imgSeed = site.name.replace(/[^a-zA-Z]/g, '');
+            grid.innerHTML += `
+                <article class="card">
+                    <div class="card-banner" style="background-image: url('https://picsum.photos/seed/${imgSeed}/500/300')">
+                        <span class="state-badge"><i class="fas fa-map-marker-alt"></i> ${site.state}</span>
+                    </div>
+                    <div class="card-body">
+                        <span class="region-tag">${site.region} Region</span>
+                        <h3>${site.name}</h3>
+                        <p class="site-desc">${site.desc}</p>
+                        <div class="info-box">
+                            <strong><i class="fas fa-shield-alt"></i> DAO Legacy:</strong><br>
+                            "${site.hero_story}"<br><br>
+                            <strong>Costing:</strong> ${site.costDesc}
+                        </div>
+                        <div class="metrics-row">
+                            <div class="metric">
+                                <span><i class="fas fa-route"></i> Distance</span>
+                                <strong>${distance} KM</strong>
+                            </div>
+                            <div class="metric">
+                                <span><i class="fas fa-ticket-alt"></i> Entry Approx</span>
+                                <strong>${site.price}</strong>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            `;
+        });
+    }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    Engine.renderData();
+    document.getElementById('seasonTheme').addEventListener('change', (e) => {
+        document.body.setAttribute('data-theme', e.target.value);
+    });
+    document.getElementById('runSearchBtn').addEventListener('click', () => {
+        Engine.simulateSearch();
+    });
+});
+</script>
+</body>
+</html>
